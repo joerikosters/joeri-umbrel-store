@@ -1,0 +1,48 @@
+manifestVersion: 1
+id: joeri-store-ledfx
+storage:
+  dataRoot: data
+name: LedFx
+category: automation
+version: "2.2.1-5.6.3"
+tagline: Make your LEDs dance to music played over AirPlay
+description: >-
+  LedFx turns audio into real-time LED effects for WLED, Govee, Philips Hue,
+  Nanoleaf, LIFX, E1.31/sACN, ArtNet, DDP and more. This app bundles LedFx
+  with a Shairport Sync AirPlay 2 receiver, inspired by Airglow: play music
+  from your iPhone, iPad or Mac to the AirPlay speaker "LedFx" and your lights
+  react to it. The receiver is for lighting analysis only — it doesn't play
+  audio out loud.
+
+
+  Open the LedFx UI directly at http://umbrel.local:8893 (moved off LedFx's
+  default port 8888, which the official InfluxDB app uses). In LedFx, go to
+  Settings → Audio and choose the "always_sink" monitor as the audio input,
+  then add your lighting devices.
+
+
+  Both containers run in host networking mode: AirPlay 2 timing (NQPTP, UDP
+  319/320) and LedFx's WLED/Govee device discovery need direct LAN access.
+  That means this app is not proxied through Umbrel's dashboard and has no
+  Tor/.onion access. The AirPlay receiver advertises itself through umbrelOS's
+  own avahi-daemon instead of running a second one, to avoid fighting over
+  mDNS port 5353 with umbrelOS and other HomeKit/AirPlay apps.
+developer: LedFx & Shairport Sync contributors
+website: https://www.ledfx.app
+icon: https://cdn.jsdelivr.net/gh/selfhst/icons/png/ledfx.png
+gallery:
+  - https://image.thum.io/get/width/1280/noanimate/https://www.ledfx.app
+dependencies: []
+repo: https://github.com/LedFx/LedFx
+support: https://github.com/LedFx/LedFx/issues
+port: 8893
+path: ""
+defaultUsername: ""
+defaultPassword: ""
+torOnly: false
+releaseNotes: >-
+  Initial release in the Joeri Store: LedFx 2.2.1 with a Shairport Sync 5.6.3
+  AirPlay 2 receiver named "LedFx", using the official images of both
+  projects.
+submitter: Joeri Store
+submission: ""

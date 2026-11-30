@@ -16,6 +16,11 @@ A [Community App Store](https://github.com/getumbrel/umbrel-community-app-store)
   or with a stock Homebridge install). See their umbrel-app.yml
   descriptions for an mDNS/avahi caveat when running two HomeKit bridges
   host-networked at once.
+- **[LedFx](joeri-store-ledfx)** — LedFx LED visualizer plus a Shairport Sync
+  AirPlay 2 receiver named "LedFx" (an Airglow-style setup built from both
+  projects' official images). Host networking; LedFx UI at
+  `http://umbrel.local:8893`. AirPlay advertises via umbrelOS's own
+  avahi-daemon.
 
 ## Using this store on umbrelOS
 
@@ -58,6 +63,10 @@ one of two strategies per app:
   running two instances. Use this strategy for any future app that's meant
   to track an official Umbrel app's updates under a renamed/customized
   clone.
+- **`multi_image`** (used by `joeri-store-ledfx`): like `dockerhub_tag`, but
+  for several pinned images per app, from Docker Hub or ghcr.io. The app
+  version combines all image tags (e.g. `2.2.1-5.6.3` = LedFx 2.2.1 +
+  Shairport Sync 5.6.3), so a bump of either shows up as an Umbrel update.
 
 Either way, apps stay pinned to a specific tag (and digest, for apps that
 pin one) — this does **not** use `image:latest` + `pull_policy: always`.

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Keeps this store's apps in sync with their upstream source.
 
-Two sync strategies:
+Three sync strategies:
 
 - "dockerhub_tag": checks Docker Hub directly for a newer stable release
   tag of a pinned image, and bumps docker-compose.yml's image line plus
@@ -16,7 +16,12 @@ Two sync strategies:
   for joeri-store-homebridge-a/b, which are renamed clones of the official
   Homebridge app with just a different UI port.
 
-Neither strategy uses image:latest + pull_policy:always — apps stay pinned
+- "multi_image": like dockerhub_tag, but for apps with several pinned
+  images, each from Docker Hub or ghcr.io. The app's version is built from
+  all image tags (e.g. "2.2.1-5.6.3"), so a bump of any one of them shows up
+  as an update in Umbrel. Used for joeri-store-ledfx (LedFx + Shairport Sync).
+
+No strategy uses image:latest + pull_policy:always — apps stay pinned
 to a specific tag (and digest, where the app pins one), so Umbrel's own
 "Update available" flow is what applies the change, not a silent re-pull on
 container restart.
@@ -40,6 +45,15 @@ APPS = [
         "tag_regex": r"^\d+\.\d+\.\d+$",
         "pin_digest": False,
         "version_template": "{tag}",
+    },
+    {
+        "strategy": "multi_image",
+        "dir": "joeri-store-ledfx",
+        "images": [
+            {"registry": "ghcr", "repo": "ledfx/ledfx", "tag_regex": r"^\d+\.\d+\.\d+$"},
+            {"registry": "dockerhub", "repo": "mikebrady/shairport-sync", "tag_regex": r"^\d+\.\d+\.\d+$"},
+        ],
+        "version_template": "{0}-{1}",
     },
     {
         "strategy": "official_clone",
@@ -162,6 +176,110 @@ def sync_dockerhub_tag(app):
     manifest_path.write_text(manifest_text)
 
     return f"{app['dir']}: {old_image} -> {new_image}"
+
+
+# ---------------------------------------------------------------------------
+# Strategy: multi_image
+# ---------------------------------------------------------------------------
+
+def ghcr_token(repo):
+    data = fetch_json(f"https://ghcr.io/token?scope=repository:{repo}:pull")
+    return data["token"]
+
+
+def ghcr_latest_tag(repo, tag_regex):
+    # ghcr's tag list isn't ordered by date, so pick the highest version.
+    pattern = re.compile(tag_regex)
+    req = urllib.request.Request(
+        f"https://ghcr.io/v2/{repo}/tags/list?n=10000",
+        headers={"User-Agent": "joeri-store-update-bot", "Authorization": f"Bearer {ghcr_token(repo)}"},
+    )
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        tags = [t for t in json.load(resp).get("tags", []) if pattern.match(t)]
+    if not tags:
+        raise RuntimeError(f"No tag matching {tag_regex} found for ghcr.io/{repo}")
+    return max(tags, key=lambda t: tuple(int(x) for x in re.findall(r"\d+", t)))
+
+
+def ghcr_digest_for_tag(repo, tag):
+    req = urllib.request.Request(
+        f"https://ghcr.io/v2/{repo}/manifests/{tag}",
+        method="HEAD",
+        headers={
+            "User-Agent": "joeri-store-update-bot",
+            "Authorization": f"Bearer {ghcr_token(repo)}",
+            "Accept": ", ".join([
+                "application/vnd.oci.image.index.v1+json",
+                "application/vnd.docker.distribution.manifest.list.v2+json",
+                "application/vnd.oci.image.manifest.v1+json",
+                "application/vnd.docker.distribution.manifest.v2+json",
+            ]),
+        },
+    )
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        digest = resp.headers.get("Docker-Content-Digest")
+    if not digest:
+        raise RuntimeError(f"No digest found for ghcr.io/{repo}:{tag}")
+    return digest
+
+
+def sync_multi_image(app):
+    app_dir = ROOT / app["dir"]
+    compose_path = app_dir / "docker-compose.yml"
+    manifest_path = app_dir / "umbrel-app.yml"
+
+    compose_text = compose_path.read_text()
+    tags, bumps = [], []
+    for image in app["images"]:
+        if image["registry"] == "ghcr":
+            ref = f"ghcr.io/{image['repo']}"
+            tag = ghcr_latest_tag(image["repo"], image["tag_regex"])
+            digest = ghcr_digest_for_tag(image["repo"], tag)
+        else:
+            ref = image["repo"]
+            tag = latest_tag(image["repo"], image["tag_regex"])
+            digest = digest_for_tag(image["repo"], tag)
+        tags.append(tag)
+
+        old_image = current_image(compose_path, ref)
+        new_image = f"{ref}:{tag}@{digest}"
+        if new_image != old_image:
+            compose_text = compose_text.replace(old_image, new_image, 1)
+            bumps.append((ref, tag, old_image, new_image))
+
+    if not bumps:
+        print(f"{app['dir']}: up to date ({', '.join(tags)})")
+        return None
+
+    new_version = app["version_template"].format(*tags)
+    note = (
+        "Automated update: bumped "
+        + ", ".join(f"{ref} to upstream release `{tag}`" for ref, tag, _, _ in bumps)
+        + ", applied by this store's scheduled GitHub Action. Check the "
+        "projects' own release notes before relying on new behavior — this "
+        "note is generated, not reviewed."
+    )
+
+    compose_path.write_text(compose_text)
+
+    manifest_text = manifest_path.read_text()
+    manifest_text, n = re.subn(
+        r'^version:\s*".*"$', f'version: "{new_version}"', manifest_text, count=1, flags=re.MULTILINE
+    )
+    if n != 1:
+        raise RuntimeError(f"Could not update version in {manifest_path}")
+    manifest_text, n = re.subn(
+        r"^releaseNotes: >-\n(?:[ \t]+.*\n|\n)*",
+        f"releaseNotes: >-\n{wrap_note(note)}\n",
+        manifest_text,
+        count=1,
+        flags=re.MULTILINE,
+    )
+    if n != 1:
+        raise RuntimeError(f"Could not update releaseNotes in {manifest_path}")
+    manifest_path.write_text(manifest_text)
+
+    return f"{app['dir']}: " + "; ".join(f"{old} -> {new}" for _, _, old, new in bumps)
 
 
 # ---------------------------------------------------------------------------
@@ -338,6 +456,8 @@ def main():
     for app in APPS:
         if app["strategy"] == "dockerhub_tag":
             result = sync_dockerhub_tag(app)
+        elif app["strategy"] == "multi_image":
+            result = sync_multi_image(app)
         elif app["strategy"] == "official_clone":
             result = sync_official_clone(app)
         else:

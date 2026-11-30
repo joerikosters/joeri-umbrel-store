@@ -1,0 +1,52 @@
+version: "3.7"
+
+services:
+  ledfx:
+    image: ghcr.io/ledfx/ledfx:2.2.1@sha256:fda3622040f6fb207440575f232826f31ded4bc5900a3d650c3ce4f31235beeb
+    # Host networking so LedFx can discover WLED/Govee devices on the LAN
+    # (UDP broadcast) and reach them without per-port publishing. Runs as
+    # UID 1000, matching Umbrel's app data ownership.
+    network_mode: host
+    restart: on-failure
+    # Arguments are passed through start.sh to `ledfx`. 8888 is LedFx's
+    # default but is taken by the official InfluxDB app.
+    command: ["--port", "8893"]
+    volumes:
+      - ${APP_DATA_DIR}/data/config:/home/ledfx/ledfx-config
+      # LedFx's bundled PulseAudio server creates its socket here; the
+      # AirPlay receiver below writes audio into it.
+      - ${APP_DATA_DIR}/data/pulse:/home/ledfx/.config/pulse
+    healthcheck:
+      # Same check as the image's own, but polled faster so the AirPlay
+      # receiver doesn't wait a full minute on first start.
+      test: ["CMD-SHELL", "pactl info > /dev/null 2>&1 || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+
+  airplay:
+    image: mikebrady/shairport-sync:5.6.3@sha256:8ae074fc6ca71dc9e52789afc21e59319d878efe5b06d2ac4e9a08db78ad329c
+    # Required for AirPlay 2: NQPTP timing (UDP 319/320) and mDNS
+    # advertisement don't survive Docker's bridge-network NAT.
+    network_mode: host
+    restart: on-failure
+    cap_add:
+      - SYS_NICE
+    # -o pa: output to PulseAudio (LedFx's server); -a: AirPlay name.
+    command: ["-o", "pa", "-a", "LedFx"]
+    depends_on:
+      ledfx:
+        condition: service_healthy
+    environment:
+      # Use umbrelOS's own avahi-daemon (via D-Bus) instead of starting a
+      # second one in this container, which would compete for UDP 5353 with
+      # umbrelOS and the Homebridge apps.
+      ENABLE_AVAHI: "0"
+      PULSE_SERVER: unix:/tmp/pulse/pulseaudio.socket
+    volumes:
+      - ${APP_DATA_DIR}/data/pulse:/tmp/pulse
+      - /var/run/dbus:/var/run/dbus
+      # run.sh waits for /var/run/avahi-daemon/pid before starting, so the
+      # host's avahi runtime dir must be visible here too.
+      - /var/run/avahi-daemon:/var/run/avahi-daemon
