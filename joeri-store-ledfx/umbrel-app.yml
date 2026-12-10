@@ -4,7 +4,7 @@ storage:
   dataRoot: data
 name: LedFx
 category: automation
-version: "2.2.1-5.8.1"
+version: "2.2.1-5.8.2"
 tagline: Make your LEDs dance to music played over AirPlay
 description: >-
   LedFx turns audio into real-time LED effects for WLED, Govee, Philips Hue,
@@ -42,7 +42,7 @@ defaultPassword: ""
 torOnly: false
 releaseNotes: >-
   Automated update: bumped mikebrady/shairport-sync to upstream release
-  `5.8.1`, applied by this store's scheduled GitHub Action. Check the
+  `5.8.2`, applied by this store's scheduled GitHub Action. Check the
   projects' own release notes before relying on new behavior — this note is
   generated, not reviewed.
 submitter: Joeri Store

@@ -26,7 +26,7 @@ services:
       start_period: 5s
 
   airplay:
-    image: mikebrady/shairport-sync:5.8.1@sha256:ac209fa7d9d34ada1090a1ea72fc278d08f8c0e5baf6ebaaab1812a6ddb2c1c3
+    image: mikebrady/shairport-sync:5.8.2@sha256:f1529bbaada3cadfb4138200689f738b34be2a5ca8eb8493e1288a8c65b11b35
     # Required for AirPlay 2: NQPTP timing (UDP 319/320) and mDNS
     # advertisement don't survive Docker's bridge-network NAT.
     network_mode: host
