@@ -33,8 +33,9 @@ services:
     restart: on-failure
     cap_add:
       - SYS_NICE
-    # -o pa: output to PulseAudio (LedFx's server); -a: AirPlay name.
-    command: ["-o", "pa", "-a", "LedFx"]
+    # -o pulseaudio: output to LedFx's PulseAudio server (Shairport Sync 5.x
+    # renamed this backend from "pa"); -a: AirPlay name.
+    command: ["-o", "pulseaudio", "-a", "LedFx"]
     depends_on:
       ledfx:
         condition: service_healthy
