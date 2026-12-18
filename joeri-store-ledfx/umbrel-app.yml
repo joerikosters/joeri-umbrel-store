@@ -4,7 +4,7 @@ storage:
   dataRoot: data
 name: LedFx
 category: automation
-version: "2.2.1-5.8.2"
+version: "2.2.1-5.8.2-1"
 tagline: Make your LEDs dance to music played over AirPlay
 description: >-
   LedFx turns audio into real-time LED effects for WLED, Govee, Philips Hue,
@@ -24,9 +24,8 @@ description: >-
   Both containers run in host networking mode: AirPlay 2 timing (NQPTP, UDP
   319/320) and LedFx's WLED/Govee device discovery need direct LAN access.
   That means this app is not proxied through Umbrel's dashboard and has no
-  Tor/.onion access. The AirPlay receiver advertises itself through umbrelOS's
-  own avahi-daemon instead of running a second one, to avoid fighting over
-  mDNS port 5353 with umbrelOS and other HomeKit/AirPlay apps.
+  Tor/.onion access. The AirPlay receiver advertises itself with its own
+  bundled avahi-daemon.
 developer: LedFx & Shairport Sync contributors
 website: https://www.ledfx.app
 icon: https://cdn.jsdelivr.net/gh/selfhst/icons/png/ledfx.png
@@ -41,9 +40,8 @@ defaultUsername: ""
 defaultPassword: ""
 torOnly: false
 releaseNotes: >-
-  Automated update: bumped mikebrady/shairport-sync to upstream release
-  `5.8.2`, applied by this store's scheduled GitHub Action. Check the
-  projects' own release notes before relying on new behavior — this note is
-  generated, not reviewed.
+  Fixed the AirPlay receiver never starting: it waited for umbrelOS's own
+  avahi-daemon, which isn't running on every Umbrel. It now advertises
+  itself with the avahi-daemon bundled in the Shairport Sync image.
 submitter: Joeri Store
 submission: ""

@@ -19,8 +19,7 @@ A [Community App Store](https://github.com/getumbrel/umbrel-community-app-store)
 - **[LedFx](joeri-store-ledfx)** — LedFx LED visualizer plus a Shairport Sync
   AirPlay 2 receiver named "LedFx" (an Airglow-style setup built from both
   projects' official images). Host networking; LedFx UI at
-  `http://umbrel.local:8893`. AirPlay advertises via umbrelOS's own
-  avahi-daemon.
+  `http://umbrel.local:8893`.
 
 ## Using this store on umbrelOS
 
