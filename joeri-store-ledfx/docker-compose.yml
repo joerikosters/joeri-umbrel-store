@@ -39,9 +39,13 @@ services:
       ledfx:
         condition: service_healthy
     environment:
-      # The image's own avahi-daemon advertises the receiver over mDNS.
-      # Using umbrelOS's avahi via D-Bus instead doesn't work when the host
-      # isn't running one: run.sh then waits forever for its pid file.
+      # Use umbrelOS's own avahi-daemon (via D-Bus) instead of starting a
+      # second one in this container, which would compete for UDP 5353 with
+      # umbrelOS and the Homebridge apps. Requires the host's avahi-daemon
+      # to be running: run.sh waits for its pid file before starting.
+      ENABLE_AVAHI: "0"
       PULSE_SERVER: unix:/tmp/pulse/pulseaudio.socket
     volumes:
       - ${APP_DATA_DIR}/data/pulse:/tmp/pulse
+      - /var/run/dbus:/var/run/dbus
+      - /var/run/avahi-daemon:/var/run/avahi-daemon
