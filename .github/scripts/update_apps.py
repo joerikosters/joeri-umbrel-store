@@ -381,34 +381,29 @@ def sync_official_clone(app):
     if n != 1:
         raise RuntimeError(f"Could not set submission in upstream manifest for {app['dir']}")
 
-    sync_note = wrap_note(
+    # Upstream writes releaseNotes folded (>-) or literal (|-). Keep its style,
+    # so that its own line breaks and lists come out the way they were meant.
+    m = re.search(
+        r"^releaseNotes: ([>|][+-]?)\n((?:[ \t]*.*\n|\n)*?)(?=^submitter:)", text, flags=re.MULTILINE
+    )
+    if not m:
+        raise RuntimeError(f"Could not rewrite releaseNotes in upstream manifest for {app['dir']}")
+    style, upstream_release_notes_body = m.groups()
+
+    sync_note = (
         f"Synced automatically from the official Homebridge app in Umbrel's "
         f"own app store (upstream version `{upstream_version}`), by this "
         f"store's GitHub Action. Port, icon and gallery overrides from this "
         f"store are reapplied on top of upstream's definition — see this "
         f"app's description for details. This note is generated, not "
-        f"reviewed; check upstream's own release notes below.",
-        indent="  ",
+        f"reviewed; check upstream's own release notes below."
     )
-    text, n = re.subn(
-        r"^releaseNotes: >-\n(?:[ \t]*.*\n|\n)*(?=^submitter:)",
-        f"releaseNotes: >-\n{sync_note}\n\n\n  Upstream release notes:\n\n\n",
-        text,
-        count=1,
-        flags=re.MULTILINE,
-    )
-    if n != 1:
-        raise RuntimeError(f"Could not rewrite releaseNotes in upstream manifest for {app['dir']}")
-
-    # Re-append the upstream releaseNotes body (captured before rewriting)
-    # as a quoted continuation, so both notes exist in one block scalar.
-    m = re.search(r"^releaseNotes: >-\n((?:[ \t]*.*\n|\n)*)(?=^submitter:)", upstream_manifest, flags=re.MULTILINE)
-    upstream_release_notes_body = m.group(1) if m else ""
-    text = text.replace(
-        f"releaseNotes: >-\n{sync_note}\n\n\n  Upstream release notes:\n\n\n",
-        f"releaseNotes: >-\n{sync_note}\n\n\n  Upstream release notes:\n\n\n{upstream_release_notes_body}",
-        1,
-    )
+    if style.startswith("|"):
+        # literal: every line break shows, so no wrapping and single blank lines
+        intro = f"  {sync_note}\n\n  Upstream release notes:\n\n"
+    else:
+        intro = f"{wrap_note(sync_note)}\n\n\n  Upstream release notes:\n\n\n"
+    text = text[: m.start()] + f"releaseNotes: {style}\n{intro}{upstream_release_notes_body}" + text[m.end() :]
 
     manifest_path.write_text(text)
 
