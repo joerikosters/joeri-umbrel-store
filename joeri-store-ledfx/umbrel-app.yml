@@ -4,7 +4,7 @@ storage:
   dataRoot: data
 name: LedFx
 category: automation
-version: "2.2.1-5.8.2-3"
+version: "2.2.1-5.9"
 tagline: Make your LEDs dance to music played over AirPlay
 description: >-
   LedFx turns audio into real-time LED effects for WLED, Govee, Philips Hue,
@@ -40,7 +40,9 @@ defaultUsername: ""
 defaultPassword: ""
 torOnly: false
 releaseNotes: >-
-  Fixed the AirPlay receiver crashing on start: Shairport Sync 5.x renamed
-  its PulseAudio output backend from "pa" to "pulseaudio".
+  Automated update: bumped mikebrady/shairport-sync to upstream release
+  `5.9`, applied by this store's scheduled GitHub Action. Check the projects'
+  own release notes before relying on new behavior — this note is generated,
+  not reviewed.
 submitter: Joeri Store
 submission: ""
