@@ -51,7 +51,8 @@ APPS = [
         "dir": "joeri-store-ledfx",
         "images": [
             {"registry": "ghcr", "repo": "ledfx/ledfx", "tag_regex": r"^\d+\.\d+\.\d+$"},
-            {"registry": "dockerhub", "repo": "mikebrady/shairport-sync", "tag_regex": r"^\d+\.\d+\.\d+$"},
+            # Shairport Sync drops the last number for some releases (5.8, 5.9).
+            {"registry": "dockerhub", "repo": "mikebrady/shairport-sync", "tag_regex": r"^\d+\.\d+(\.\d+)?$"},
         ],
         "version_template": "{0}-{1}",
     },
