@@ -4,28 +4,48 @@ storage:
   dataRoot: data
 category: automation
 name: Homebridge B
-version: "2.5.1-2026-12-11"
+version: "2.6.0-2026-12-22"
 tagline: "HomeKit support for the impatient"
 description: >-
-  Bringing HomeKit support where there is none. Homebridge allows you to integrate with smart home devices that do not natively support HomeKit.
-  There are over 2000 Homebridge plugins supporting thousands of different smart accessories.
+  Bring smart home devices that don't support Apple Home into Apple Home
 
 
-  Some of the most popular plugins include:
-  
+  Homebridge connects them to the Home app on your iPhone, where they sit next to your other accessories and work with Siri. Each brand or type of device is a plugin, and there are more than 6,000 to choose from.
+
+
+  Popular plugins include:
+
   - Ring
-  
-  - Nest & Nest Cameras
-  
-  - TP-Link Kasa Smart Home
-  
-  - Hue / deCONZ (Zigbee)
-  
-  - Belkin Wemo
-  
-  - myQ
-  
+
+  - Google Nest
+
+  - Govee
+
+  - SwitchBot
+
+  - TP-Link Kasa
+
+  - Philips Hue and deCONZ (Zigbee)
+
   - UniFi Protect
+
+  - LG webOS TVs
+
+
+  In Homebridge you can:
+
+  - Search for plugins, install them and change their settings
+
+  - Pair with Apple Home by scanning a QR code
+
+  - See and control your accessories, room by room
+
+  - Run a plugin on its own child bridge, so a crash there doesn't stop the others
+
+  - Back up your setup automatically every day, and restore it when you need to
+
+
+  Homebridge can also share devices over Matter, for plugins that support it. This is still experimental.
 
 
   This is "Homebridge B", one of two independent Homebridge instances in the
@@ -61,29 +81,19 @@ defaultPassword: ""
 torOnly: false
 permissions:
   - GPU
-releaseNotes: >-
-  Synced automatically from the official Homebridge app in Umbrel's own app
-  store (upstream version `2.5.1-2026-12-11`), by this store's GitHub Action.
-  Port, icon and gallery overrides from this store are reapplied on top of
-  upstream's definition — see this app's description for details. This note
-  is generated, not reviewed; check upstream's own release notes below.
-
+releaseNotes: |-
+  Synced automatically from the official Homebridge app in Umbrel's own app store (upstream version `2.6.0-2026-12-22`), by this store's GitHub Action. Port, icon and gallery overrides from this store are reapplied on top of upstream's definition — see this app's description for details. This note is generated, not reviewed; check upstream's own release notes below.
 
   Upstream release notes:
 
+  Before updating from Homebridge 1.x, update your plugins and check that they support Homebridge 2. If your plugins use native dependencies, check that they support Node.js 26.
 
-  ⚠️ Major update reminder: If you are upgrading from a pre-2.x Homebridge release, check plugin readiness indicators and update outdated plugins before upgrading. Older plugins that use removed Homebridge or HAP-NodeJS APIs may fail until updated.
+  - Search and filter accessories by room, label or status, including devices with low batteries.
+  - View snapshots and live video from HomeKit cameras and doorbells in the Accessories tab.
+  - Filter logs by plugin and copy selected lines.
+  - Choose whether to sign out of just this browser or all your devices.
+  - Fixed a permissions issue that let non-admin members of your Apple Home change settings such as camera audio recording.
 
-
-  This maintenance update refreshes the bundled Node.js runtime to 26.15.0. Homebridge remains at 2.5.1 and Homebridge UI at 5.30.2.
-
-
-  If you use plugins with native dependencies, check their compatibility with Node.js 26 before updating.
-
-
-  HAP-NodeJS now uses a built-in file storage replacement for node-persist. Saved Homebridge data is not migrated or rewritten, but rare plugins that call removed storage methods may need plugin updates.
-
-
-  Full release notes can be found at https://github.com/homebridge/docker-homebridge/releases/tag/2026-12-11
+  Full release notes can be found at https://github.com/homebridge/docker-homebridge/releases/tag/2026-12-22
 submitter: Joeri Store
 submission: ""
